@@ -108,7 +108,7 @@ export function getContributors(posts: Post[]): Contributor[] {
 
 export function detectRedFlags(
   posts: Post[],
-  about: { rules: unknown[]; public_description: string; description: string }
+  about: { rules: unknown[]; public_description: string; description: string; subscribers: number }
 ): RedFlag[] {
   const flags: RedFlag[] = [];
   const totalPosts = posts.length;
@@ -142,7 +142,8 @@ export function detectRedFlags(
   const newest = Math.max(...posts.map((p) => p.created_utc));
   const oldest = Math.min(...posts.map((p) => p.created_utc));
   const postsPerDay = totalPosts / Math.max((newest - oldest) / 86400, 1);
-  if (postsPerDay < 0.5) {
+  // ponytail: large subs (>100k members) aren't ghost towns just because our sample is small
+  if (postsPerDay < 0.5 && about.subscribers < 100_000) {
     flags.push({ type: 'ghost_town', message: `Ghost town: only ~${postsPerDay.toFixed(1)} posts per day` });
   }
 

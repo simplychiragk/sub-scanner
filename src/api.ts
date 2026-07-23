@@ -26,7 +26,7 @@ function normalizePost(raw: Record<string, unknown>): Post {
 function normalizeAbout(raw: Record<string, unknown>): SubredditAbout {
   // ponytail: rules may come as rules[], community_rules[], or community_rules.rules[]
   let rules: SubredditAbout['rules'] = [];
-  const rawRules = raw.rules ?? raw.community_rules;
+  const rawRules = raw.rules ?? raw.community_rules ?? raw.communityRules ?? raw.rules_list;
   if (Array.isArray(rawRules)) {
     rules = rawRules as SubredditAbout['rules'];
   } else if (rawRules && typeof rawRules === 'object') {
