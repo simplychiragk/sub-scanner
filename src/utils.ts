@@ -160,7 +160,7 @@ export async function getRelatedSubs(subName: string): Promise<string[]> {
       return [];
     }
   }
-  for (const cat of Object.values(_categoriesCache)) {
+  for (const cat of Object.values(_categoriesCache!)) {
     if (cat.subs.includes(subName)) {
       return cat.subs.filter((s) => s !== subName).slice(0, 5);
     }
