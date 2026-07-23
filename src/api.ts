@@ -1,4 +1,4 @@
-import type { SubredditAbout, Post, UserProfile } from './types';
+import type { SubredditAbout, Post, UserProfile, SearchResult } from './types';
 
 // ponytail: Sylvia API default format uses different field names than Reddit's native API.
 // This normalizer maps both naming conventions to our Post type.
@@ -24,15 +24,25 @@ function normalizePost(raw: Record<string, unknown>): Post {
 }
 
 function normalizeAbout(raw: Record<string, unknown>): SubredditAbout {
+  // ponytail: rules may come as rules[], community_rules[], or community_rules.rules[]
+  let rules: SubredditAbout['rules'] = [];
+  const rawRules = raw.rules ?? raw.community_rules;
+  if (Array.isArray(rawRules)) {
+    rules = rawRules as SubredditAbout['rules'];
+  } else if (rawRules && typeof rawRules === 'object') {
+    const nested = (rawRules as Record<string, unknown>).rules;
+    if (Array.isArray(nested)) rules = nested as SubredditAbout['rules'];
+  }
+
   return {
     display_name: String(raw.display_name ?? raw.name ?? ''),
     title: String(raw.title ?? ''),
-    public_description: String(raw.public_description ?? raw.publicDescription ?? ''),
+    public_description: String(raw.public_description ?? raw.publicDescription ?? raw.description_html ?? ''),
     description: String(raw.description ?? ''),
     subscribers: Number(raw.subscribers ?? raw.members ?? 0),
     accounts_active: Number(raw.accounts_active ?? raw.activeUsers ?? 0),
     created_utc: Number(raw.created_utc ?? 0),
-    rules: Array.isArray(raw.rules) ? raw.rules as SubredditAbout['rules'] : [],
+    rules,
     over18: Boolean(raw.over18 ?? raw.nsfw ?? false),
     lang: String(raw.lang ?? raw.language ?? 'en'),
   };
@@ -123,7 +133,7 @@ export async function getUserProfile(username: string, apiKey: string): Promise<
   return normalizeUser(obj);
 }
 
-export async function searchSubreddits(query: string, apiKey: string): Promise<string[]> {
+export async function searchSubreddits(query: string, apiKey: string): Promise<SearchResult[]> {
   const raw = await sylviaFetch<Record<string, unknown>>(
     `/v1/reddit/search?q=${encodeURIComponent(query)}&limit=25`,
     apiKey
@@ -131,7 +141,25 @@ export async function searchSubreddits(query: string, apiKey: string): Promise<s
   const data = raw.data as Record<string, unknown> | undefined;
   const posts = (data?.posts ?? data ?? raw) as Record<string, unknown>[];
   if (!Array.isArray(posts)) return [];
-  const subs = new Set(posts.map((p) => String(p.subreddit ?? '')));
-  subs.delete('');
-  return Array.from(subs);
+  const seen = new Set<string>();
+  const results: SearchResult[] = [];
+  for (const p of posts) {
+    const name = String(p.subreddit ?? '');
+    if (name && !seen.has(name)) {
+      seen.add(name);
+      results.push({ name });
+    }
+  }
+  return results;
+}
+
+export async function validateApiKey(apiKey: string): Promise<boolean> {
+  try {
+    const response = await fetch(`${BASE_URL}/v1/reddit/r/all/hot?limit=1`, {
+      headers: { 'X-API-KEY': apiKey },
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
 }

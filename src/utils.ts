@@ -108,9 +108,11 @@ export function getContributors(posts: Post[]): Contributor[] {
 
 export function detectRedFlags(
   posts: Post[],
-  about: { rules: unknown[]; public_description: string }
+  about: { rules: unknown[]; public_description: string; description: string }
 ): RedFlag[] {
   const flags: RedFlag[] = [];
+  const totalPosts = posts.length;
+  if (totalPosts === 0) return flags;
 
   const authorCounts: Record<string, number> = {};
   posts.forEach((p) => {
@@ -118,7 +120,6 @@ export function detectRedFlags(
       authorCounts[p.author] = (authorCounts[p.author] || 0) + 1;
     }
   });
-  const totalPosts = posts.length;
   const topAuthor = Object.entries(authorCounts).sort((a, b) => b[1] - a[1])[0];
   if (topAuthor && topAuthor[1] / totalPosts > 0.3) {
     flags.push({ type: 'single_user', message: `Single user dominates: ${topAuthor[0]} posts ${topAuthor[1]} of ${totalPosts} posts` });
@@ -129,17 +130,46 @@ export function detectRedFlags(
     flags.push({ type: 'low_engagement', message: `Low engagement: avg ${avgComments.toFixed(1)} comments per post` });
   }
 
-  if (!about.rules || about.rules.length === 0) {
-    if (!about.public_description || about.public_description.length === 0) {
-      flags.push({ type: 'no_moderation', message: 'No moderation: no rules or description' });
-    }
+  const hasRules = about.rules && about.rules.length > 0;
+  const hasDescription = (about.public_description && about.public_description.length > 0) ||
+    (about.description && about.description.length > 0);
+  if (!hasRules && !hasDescription) {
+    flags.push({ type: 'no_moderation', message: 'No moderation: missing both rules and description' });
+  } else if (!hasRules) {
+    flags.push({ type: 'no_moderation', message: 'No rules defined for this subreddit' });
   }
 
   const newest = Math.max(...posts.map((p) => p.created_utc));
-  const postsPerDay = totalPosts / Math.max((newest - Math.min(...posts.map((p) => p.created_utc))) / 86400, 1);
-  if (postsPerDay < 1) {
-    flags.push({ type: 'ghost_town', message: 'Ghost town: sub created >1 year ago, <1 post/day' });
+  const oldest = Math.min(...posts.map((p) => p.created_utc));
+  const postsPerDay = totalPosts / Math.max((newest - oldest) / 86400, 1);
+  if (postsPerDay < 0.5) {
+    flags.push({ type: 'ghost_town', message: `Ghost town: only ~${postsPerDay.toFixed(1)} posts per day` });
   }
 
   return flags;
+}
+
+// ponytail: find sibling subs from the same hardcoded category
+let _categoriesCache: Record<string, { subs: string[] }> | null = null;
+export async function getRelatedSubs(subName: string): Promise<string[]> {
+  if (!_categoriesCache) {
+    try {
+      const resp = await fetch('/data/popular-subreddits.json');
+      _categoriesCache = await resp.json();
+    } catch {
+      return [];
+    }
+  }
+  for (const cat of Object.values(_categoriesCache)) {
+    if (cat.subs.includes(subName)) {
+      return cat.subs.filter((s) => s !== subName).slice(0, 5);
+    }
+  }
+  return [];
+}
+
+export function getMetricColor(value: number, thresholds: [number, number]): string {
+  if (value >= thresholds[0]) return 'text-green';
+  if (value >= thresholds[1]) return 'text-yellow';
+  return 'text-orange';
 }

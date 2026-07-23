@@ -6,9 +6,10 @@ import type { SubredditCategory } from '../types';
 interface LandingPageProps {
   onSelectCategory: (category: string) => void;
   onScanSubreddit: (sub: string) => void;
+  onSearch: (query: string) => void;
 }
 
-export function LandingPage({ onSelectCategory, onScanSubreddit }: LandingPageProps) {
+export function LandingPage({ onSelectCategory, onScanSubreddit, onSearch }: LandingPageProps) {
   const [categories, setCategories] = useState<Record<string, SubredditCategory>>({});
 
   useEffect(() => {
@@ -40,12 +41,18 @@ export function LandingPage({ onSelectCategory, onScanSubreddit }: LandingPagePr
           </p>
 
           <div className="max-w-xl mx-auto mb-6">
-            <SearchBar onSearch={onScanSubreddit} placeholder="Search subreddits by topic..." />
+            <SearchBar
+              onSearch={(query) => {
+                // If it looks like a subreddit name (no spaces, short), scan directly
+                if (/^[a-zA-Z0-9_]+$/.test(query) && query.length < 25) {
+                  onScanSubreddit(query.replace(/^r\//, ''));
+                } else {
+                  onSearch(query);
+                }
+              }}
+              placeholder="Enter a subreddit name or search topic..."
+            />
           </div>
-
-          <p className="text-muted text-sm mb-8">
-            Or enter any subreddit name above
-          </p>
 
           <div className="flex flex-wrap justify-center gap-4 mb-12">
             {[

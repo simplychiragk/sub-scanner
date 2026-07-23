@@ -65,6 +65,7 @@ export interface PostAnalysisData {
   scoreDistribution: { range: string; count: number }[];
   timeDistribution: { hour: number; count: number }[];
   posts: Post[];
+  totalFetched: number;
 }
 
 export interface EngagementData {
@@ -106,7 +107,7 @@ export interface SubredditCategory {
   subs: string[];
 }
 
-export type View = 'landing' | 'category' | 'scan' | 'comparison' | 'settings';
+export type View = 'landing' | 'category' | 'scan' | 'comparison' | 'settings' | 'search';
 
 export interface AppState {
   view: View;
@@ -122,4 +123,11 @@ export interface Toast {
   id: string;
   message: string;
   type: 'success' | 'error' | 'info';
+}
+
+export interface SearchResult {
+  name: string;
+  title?: string;
+  description?: string;
+  members?: number;
 }

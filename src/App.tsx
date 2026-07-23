@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { Settings as SettingsIcon, Home } from 'lucide-react';
-import type { View, SubredditScanResult, Toast } from './types';
+import type { View, SubredditScanResult, Toast, SearchResult } from './types';
 import {
   getApiKey,
   setApiKey,
@@ -8,6 +8,8 @@ import {
   getSubredditAbout,
   getSubredditPosts,
   getUserProfile,
+  searchSubreddits,
+  validateApiKey,
   getRequestCount,
 } from './api';
 import { calculateHealthScore } from './scoring';
@@ -21,6 +23,7 @@ import {
   getPostTypeCounts,
   getContributors,
   detectRedFlags,
+  getRelatedSubs,
 } from './utils';
 import { KeyPrompt } from './components/KeyPrompt';
 import { Toast as ToastComponent } from './components/Toast';
@@ -29,6 +32,7 @@ import { CategoryView } from './components/CategoryView';
 import { ScanResults } from './components/ScanResults';
 import { ComparisonView } from './components/ComparisonView';
 import { Settings } from './components/Settings';
+import { SearchResults } from './components/SearchResults';
 
 export default function App() {
   const [apiKey, setApiKeyState] = useState(getApiKey);
@@ -39,6 +43,14 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
 
+  // Search state
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [searchError, setSearchError] = useState<string | undefined>();
+
+
+
   const addToast = useCallback((message: string, type: Toast['type'] = 'info') => {
     const id = Date.now().toString();
     setToasts((prev) => [...prev, { id, message, type }]);
@@ -48,9 +60,16 @@ export default function App() {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  const handleKeySubmit = (key: string) => {
-    setApiKey(key);
-    setApiKeyState(key);
+  const handleKeySubmit = async (key: string) => {
+    setLoading(true);
+    const valid = await validateApiKey(key);
+    setLoading(false);
+    if (valid) {
+      setApiKey(key);
+      setApiKeyState(key);
+    } else {
+      addToast('Invalid API key. Please check your key and try again.', 'error');
+    }
   };
 
   const scanSubreddit = useCallback(
@@ -89,6 +108,8 @@ export default function App() {
 
         const postTypeCounts = getPostTypeCounts(uniquePosts);
 
+        const relatedSubs = await getRelatedSubs(about.display_name);
+
         const scanData: SubredditScanResult = {
           about,
           posts: {
@@ -104,6 +125,7 @@ export default function App() {
             scoreDistribution: getScoreDistribution(uniquePosts),
             timeDistribution: getTimeDistribution(uniquePosts),
             posts: uniquePosts,
+            totalFetched: allPosts.length,
           },
           engagement: {
             commentRatio:
@@ -116,7 +138,7 @@ export default function App() {
           contributors,
           redFlags: detectRedFlags(uniquePosts, about),
           healthScore: calculateHealthScore(about, uniquePosts),
-          relatedSubs: [],
+          relatedSubs,
         };
 
         setScanResult(scanData);
@@ -129,6 +151,31 @@ export default function App() {
       }
     },
     [apiKey, addToast]
+  );
+
+  const handleSearch = useCallback(
+    async (query: string) => {
+      if (!apiKey || !query.trim()) return;
+
+      setSearchQuery(query);
+      setSearchResults([]);
+      setSearchError(undefined);
+      setSearchLoading(true);
+      setView('search');
+
+      try {
+        const results = await searchSubreddits(query, apiKey);
+        setSearchResults(results);
+        if (results.length === 0) {
+          setSearchError(`No subreddits found for "${query}". Try a different search or enter a name directly.`);
+        }
+      } catch (error) {
+        setSearchError(error instanceof Error ? error.message : 'Search failed');
+      } finally {
+        setSearchLoading(false);
+      }
+    },
+    [apiKey]
   );
 
   const handleCompare = async (sub: string) => {
@@ -163,6 +210,7 @@ export default function App() {
           scoreDistribution: getScoreDistribution(uniquePosts),
           timeDistribution: getTimeDistribution(uniquePosts),
           posts: uniquePosts,
+          totalFetched: allPosts.length,
         },
         engagement: {
           commentRatio: uniquePosts.reduce((sum, p) => sum + p.num_comments, 0) / uniquePosts.length,
@@ -186,7 +234,7 @@ export default function App() {
   };
 
   if (!apiKey) {
-    return <KeyPrompt onKeySubmit={handleKeySubmit} />;
+    return <KeyPrompt onKeySubmit={handleKeySubmit} loading={loading} />;
   }
 
   return (
@@ -228,6 +276,7 @@ export default function App() {
             setView('category');
           }}
           onScanSubreddit={scanSubreddit}
+          onSearch={handleSearch}
         />
       )}
 
@@ -239,12 +288,24 @@ export default function App() {
         />
       )}
 
+      {view === 'search' && (
+        <SearchResults
+          query={searchQuery}
+          results={searchResults}
+          loading={searchLoading}
+          error={searchError}
+          onBack={() => setView('landing')}
+          onScan={scanSubreddit}
+        />
+      )}
+
       {view === 'scan' && scanResult && (
         <ScanResults
           result={scanResult}
           onBack={() => setView('landing')}
           onScanSubreddit={scanSubreddit}
           onCompare={handleCompare}
+          onNewScan={() => setView('landing')}
         />
       )}
 

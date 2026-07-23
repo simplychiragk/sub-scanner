@@ -21,7 +21,7 @@ export function calculateHealthScore(
   );
 
   return {
-    total,
+    total: Math.min(total, 100),
     activity: activityScore,
     engagement: engagementScore,
     communitySize: communitySizeScore,
@@ -40,12 +40,13 @@ function calculateActivity(posts: Post[]): number {
   const timeSpanDays = Math.max((newest - oldest) / 86400, 1);
   const postsPerDay = posts.length / timeSpanDays;
 
-  if (postsPerDay >= 50) return 100;
-  if (postsPerDay >= 20) return 80;
-  if (postsPerDay >= 10) return 60;
-  if (postsPerDay >= 5) return 40;
-  if (postsPerDay >= 1) return 20;
-  return 5;
+  // ponytail: tuned so 1 post/day = 50, 5/day = 80, 10+/day = 100
+  if (postsPerDay >= 10) return 100;
+  if (postsPerDay >= 5) return 80;
+  if (postsPerDay >= 2) return 60;
+  if (postsPerDay >= 1) return 50;
+  if (postsPerDay >= 0.5) return 30;
+  return 10;
 }
 
 function calculateEngagement(posts: Post[]): number {
@@ -53,18 +54,21 @@ function calculateEngagement(posts: Post[]): number {
 
   const avgComments = posts.reduce((sum, p) => sum + p.num_comments, 0) / posts.length;
 
-  if (avgComments >= 50) return 100;
-  if (avgComments >= 20) return 80;
-  if (avgComments >= 10) return 60;
-  if (avgComments >= 5) return 40;
-  if (avgComments >= 2) return 20;
+  // ponytail: 10+ avg comments = great engagement
+  if (avgComments >= 20) return 100;
+  if (avgComments >= 10) return 80;
+  if (avgComments >= 5) return 60;
+  if (avgComments >= 2) return 40;
+  if (avgComments >= 1) return 20;
   return 5;
 }
 
 function calculateCommunitySize(about: SubredditAbout): number {
   const subs = about.subscribers;
   if (subs >= 1000000) return 100;
+  if (subs >= 500000) return 90;
   if (subs >= 100000) return 80;
+  if (subs >= 50000) return 70;
   if (subs >= 10000) return 60;
   if (subs >= 1000) return 40;
   if (subs >= 100) return 20;
@@ -90,30 +94,29 @@ function calculateQuality(posts: Post[]): number {
 
   const avgScore = posts.reduce((sum, p) => sum + p.score, 0) / posts.length;
 
-  if (avgScore >= 1000) return 100;
-  if (avgScore >= 500) return 80;
-  if (avgScore >= 100) return 60;
-  if (avgScore >= 50) return 40;
-  if (avgScore >= 10) return 20;
+  // ponytail: 50+ avg score is solid
+  if (avgScore >= 500) return 100;
+  if (avgScore >= 200) return 80;
+  if (avgScore >= 50) return 60;
+  if (avgScore >= 20) return 40;
+  if (avgScore >= 5) return 20;
   return 5;
 }
 
 function calculateModeration(about: SubredditAbout): number {
   const hasRules = about.rules && about.rules.length > 0;
-  const hasDescription = about.public_description && about.public_description.length > 0;
-  const hasTitle = about.title && about.title.length > 0;
+  const hasDescription = (about.public_description && about.public_description.length > 0) ||
+    (about.description && about.description.length > 0);
 
   let score = 0;
-  if (hasRules) score += 40;
-  if (hasDescription) score += 30;
-  if (hasTitle) score += 30;
-
-  return Math.min(score, 100);
+  if (hasRules) score += 50;
+  if (hasDescription) score += 50;
+  return score;
 }
 
 function getLabel(score: number): string {
-  if (score >= 80) return 'Healthy';
-  if (score >= 60) return 'Active';
-  if (score >= 40) return 'Quiet';
+  if (score >= 75) return 'Healthy';
+  if (score >= 55) return 'Active';
+  if (score >= 35) return 'Quiet';
   return 'Inactive';
 }

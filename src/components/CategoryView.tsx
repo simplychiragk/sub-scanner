@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { ArrowLeft, Zap } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import type { SubredditCategory } from '../types';
 import { SubredditCard } from './SubredditCard';
 
@@ -11,7 +11,6 @@ interface CategoryViewProps {
 
 export function CategoryView({ category, onBack, onScanSubreddit }: CategoryViewProps) {
   const [categories, setCategories] = useState<Record<string, SubredditCategory>>({});
-  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     fetch('/data/popular-subreddits.json')
@@ -30,15 +29,6 @@ export function CategoryView({ category, onBack, onScanSubreddit }: CategoryView
     );
   }
 
-  const handleScanAll = async () => {
-    setLoading(true);
-    const top5 = cat.subs.slice(0, 5);
-    for (const sub of top5) {
-      await onScanSubreddit(sub);
-    }
-    setLoading(false);
-  };
-
   return (
     <div className="min-h-screen bg-bg">
       <div className="max-w-4xl mx-auto px-4 py-8">
@@ -50,19 +40,9 @@ export function CategoryView({ category, onBack, onScanSubreddit }: CategoryView
           <span>Back to categories</span>
         </button>
 
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <h1 className="text-2xl font-bold text-text">{cat.label}</h1>
-            <p className="text-muted text-sm">{cat.subs.length} subreddits</p>
-          </div>
-          <button
-            onClick={handleScanAll}
-            disabled={loading}
-            className="flex items-center gap-2 px-4 py-2 bg-accent text-bg rounded-lg hover:bg-accent-dim transition-colors disabled:opacity-50"
-          >
-            <Zap className="w-4 h-4" />
-            {loading ? 'Scanning...' : 'Scan All'}
-          </button>
+        <div className="mb-8">
+          <h1 className="text-2xl font-bold text-text">{cat.label}</h1>
+          <p className="text-muted text-sm">{cat.subs.length} subreddits — click one to scan</p>
         </div>
 
         <div className="space-y-2">

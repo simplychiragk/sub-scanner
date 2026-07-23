@@ -3,15 +3,20 @@ import { Key, ExternalLink } from 'lucide-react';
 
 interface KeyPromptProps {
   onKeySubmit: (key: string) => void;
+  loading?: boolean;
 }
 
-export function KeyPrompt({ onKeySubmit }: KeyPromptProps) {
+export function KeyPrompt({ onKeySubmit, loading }: KeyPromptProps) {
   const [key, setKey] = useState('');
+  const [error, setError] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (key.startsWith('syl_') && key.length > 4) {
+      setError('');
       onKeySubmit(key);
+    } else {
+      setError('Key must start with syl_');
     }
   };
 
@@ -43,17 +48,20 @@ export function KeyPrompt({ onKeySubmit }: KeyPromptProps) {
           <input
             type="password"
             value={key}
-            onChange={(e) => setKey(e.target.value)}
+            onChange={(e) => { setKey(e.target.value); setError(''); }}
             placeholder="syl_your_api_key_here"
             className="w-full px-4 py-3 bg-bg border border-border rounded-lg text-text placeholder-muted focus:outline-none focus:border-accent transition-colors"
             autoFocus
           />
+          {error && (
+            <p className="text-danger text-xs">{error}</p>
+          )}
           <button
             type="submit"
-            disabled={!key.startsWith('syl_')}
+            disabled={!key.startsWith('syl_') || loading}
             className="w-full py-3 bg-accent text-bg font-medium rounded-lg hover:bg-accent-dim transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            Start Scanning
+            {loading ? 'Validating...' : 'Start Scanning'}
           </button>
         </form>
 

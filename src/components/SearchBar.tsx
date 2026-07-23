@@ -12,7 +12,7 @@ export function SearchBar({ onSearch, placeholder = 'Search subreddits by topic.
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (query.trim()) {
-      onSearch(query.trim().replace(/^r\//, ''));
+      onSearch(query.trim());
     }
   };
 
