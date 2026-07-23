@@ -1,0 +1,102 @@
+{
+  "programming": {
+    "label": "Programming",
+    "icon": "Code",
+    "subs": ["programming", "learnprogramming", "webdev", "javascript", "python", "reactjs", "coding", "compsci", "cscareerquestions", "machinelearning"]
+  },
+  "gaming": {
+    "label": "Gaming",
+    "icon": "Gamepad2",
+    "subs": ["gaming", "pcgaming", "nintendo", "ps5", "xbox", "gamingsuggestions", "patientgamers", "indiegaming"]
+  },
+  "science": {
+    "label": "Science",
+    "icon": "FlaskConical",
+    "subs": ["science", "physics", "biology", "space", "astronomy", "chemistry", "geology", "math"]
+  },
+  "finance": {
+    "label": "Finance",
+    "icon": "TrendingUp",
+    "subs": ["personalfinance", "investing", "cryptocurrency", "stocks", "wallstreetbets", "finance", "economics", "personalfinanceindia"]
+  },
+  "news": {
+    "label": "News",
+    "icon": "Newspaper",
+    "subs": ["news", "worldnews", "politics", "technology", "futurology", "geopolitics", "uspolitics"]
+  },
+  "entertainment": {
+    "label": "Entertainment",
+    "icon": "Film",
+    "subs": ["movies", "music", "books", "anime", "television", "netflix", "gaming", "popheads", "lgbmovies"]
+  },
+  "fitness": {
+    "label": "Fitness",
+    "icon": "Dumbbell",
+    "subs": ["fitness", "bodyweightfitness", "running", "loseit", "gainit", "yoga", "nutrition", "supplements"]
+  },
+  "food": {
+    "label": "Food",
+    "icon": "UtensilsCrossed",
+    "subs": ["cooking", "recipes", "food", "mealprep", "slowcooking", "bakery", "askculinary", "foodhacks"]
+  },
+  "travel": {
+    "label": "Travel",
+    "icon": "Plane",
+    "subs": ["travel", "soloTravel", "backpacking", "roadtrip", "digitalnomad", "travelhacks", "vancouver"]
+  },
+  "photography": {
+    "label": "Photography",
+    "icon": "Camera",
+    "subs": ["photography", "analog", "itookapicture", "photocritique", "photoshop", "lightroom", "streetphotography"]
+  },
+  "art": {
+    "label": "Art",
+    "icon": "Palette",
+    "subs": ["art", "drawing", "painting", "sketches", "digitalart", "artstore", "learnart", "artcrit"]
+  },
+  "design": {
+    "label": "Design",
+    "icon": "PenTool",
+    "subs": ["design", "graphic_design", "web_design", "UI_Design", "logodesign", "typography", "logodesignservices"]
+  },
+  "diy": {
+    "label": "DIY",
+    "icon": "Hammer",
+    "subs": ["diy", "woodworking", "gardening", "homeimprovement", "somethingimade", "toolporn", "woodwork"]
+  },
+  "pets": {
+    "label": "Pets",
+    "icon": "PawPrint",
+    "subs": ["cats", "dogs", "pets", "rabbits", "hamster", "parrots", "aquariums", "reptiles"]
+  },
+  "nature": {
+    "label": "Nature",
+    "icon": "TreePine",
+    "subs": ["nature", "outdoors", "hiking", "camping", "wildlife", "birds", "environment", "conservation"]
+  },
+  "history": {
+    "label": "History",
+    "icon": "BookOpen",
+    "subs": ["history", "philosophy", "psychology", "education", "learnprogramming", "askhistorians", "philosophy"]
+  },
+  "tech": {
+    "label": "Technology",
+    "icon": "Cpu",
+    "subs": ["technology", "hardware", "buildapc", "android", "apple", "linux", "selfhosted", "homenetworking"]
+  },
+  "humor": {
+    "label": "Humor",
+    "icon": "Laugh",
+    "subs": ["funny", "memes", "dankmemes", "meirl", "facepalm", "nottheonion", "contagiouslaughter"]
+  },
+  "writing": {
+    "label": "Writing",
+    "icon": "Feather",
+    "subs": ["writing", "writers", "creativewriting", "screenwriting", "selfpublish", "nanowrimo", "keepwriting"]
+  },
+  "ask": {
+    "label": "Ask Reddit",
+    "icon": "MessageCircle",
+    "subs": ["AskReddit", "askscience", "askphilosophy", "AskHistorians", "NoStupidQuestions", "tooafraidtoask", "OutOfTheLoop"]
+  }
+}
